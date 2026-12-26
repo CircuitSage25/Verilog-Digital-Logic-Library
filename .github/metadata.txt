@@ -1,0 +1,2 @@
+Exhaustively tested gates, routing, priority encoding, decoding and unsigned comparison in Verilog.
+verilog iverilog yosys rtl-design digital-logic multiplexer combinational-logic

@@ -1,0 +1,3 @@
+VCD info: dumpfile build/trace.vcd opened for output.
+PASS 2048 vectors | all 11 input bits | 4 select codes | 16 request masks
+tb/bench.sv:49: $finish called at 2048000 (1ps)
