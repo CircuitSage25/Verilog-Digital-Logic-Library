@@ -1,0 +1,3 @@
+DETECTED Invert the parity bit | FATAL: bench.sv:46: logic mismatch a=0 b=0 sel=0 in=0
+DETECTED Invert the high selector bit | FATAL: bench.sv:46: logic mismatch a=1 b=0 sel=0 in=0
+DETECTED Misencode request 3 | FATAL: bench.sv:46: logic mismatch a=8 b=0 sel=0 in=0
