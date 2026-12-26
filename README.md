@@ -1,8 +1,20 @@
-# Digital logic library
+# Verilog digital logic library
 
-**CircuitSage25 · Day 1 · Project 01/50** · [ECE-Engineering-Portfolio](https://github.com/CircuitSage25/ECE-Engineering-Portfolio)
+[![RTL and gate-level regression](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library/actions/workflows/verify.yml)
 
-Route a selected bit, identify the highest active request and compare two words in one combinational block. The design has no state or clock.
+A four-bit router, priority encoder, decoder and comparator share one combinational interface.
+
+[**Verilog RTL**](rtl/design.v) · [SystemVerilog testbench](tb/bench.sv) · [Waveform](results/simulation.png) · [Run logs](results/summary.txt)
+
+## 2,048 input vectors checked
+
+A valid bit distinguishes a request on line 0 from an empty mask. Both return index 0.
+
+At 512 ns the request mask changes from 0011 to 0100. The priority index advances from 1 to 2 and the unsigned comparison reverses.
+
+![Verilog digital logic library with the simulated signals and full run summary](results/simulation.png)
+
+The screenshot shows a selected interval of the Icarus VCD. Times are in nanoseconds, buses use hexadecimal and X marks an unknown value.
 
 ## Architecture and operating rules
 
@@ -29,7 +41,7 @@ The top module `logic_bank` accepts two unsigned four-bit operands, a two-bit se
 
 A one-hot decoder converts a binary address to a mask. ANDing that mask with replicated data implements the demultiplexer. A priority chain resolves multi-bit requests deterministically.
 
-## Verification and measured results
+## How the testbench works
 
 The bench enumerates all 2¹¹ binary input words. A literal truth table checks the gate bus. A loop builds the reference mask, counts ones and scans for the winning index. The mux output is checked by reducing the masked input.
 
@@ -37,24 +49,20 @@ The bench enumerates all 2¹¹ binary input words. A literal truth table checks 
 PASS 2048 vectors | all 11 input bits | 4 select codes | 16 request masks
 ```
 
-At 512 ns the request mask changes from 0011 to 0100. The priority index advances from 1 to 2 and the unsigned comparison reverses.
-
-![Simulation waveform and Icarus run log](results/simulation.png)
-
-The screenshot captures a selected interval from the Icarus VCD and the full-run console summary. The horizontal scale is simulation time. Bus values are hexadecimal. X denotes an unknown value before initialization.
-
-| Check | Evidence |
+| Check | Recorded output |
 |---|---|
-| Icarus Verilog 12.0, self-checking RTL | [Run log](results/rtl.log) |
-| Verilator 5.032, lint and independent RTL execution | [Run log](results/verilator.log) |
-| Yosys 0.52, generic synthesis and structural checks | [Cell breakdown](results/synthesis.txt) |
-| Icarus replay of the synthesized netlist | [Run log](results/netlist.log) |
+| RTL simulation | [Icarus 12.0](results/rtl.log) · [Verilator 5.032](results/verilator.log) |
+| Generic synthesis | [Yosys 0.52 cell counts](results/synthesis.txt) |
+| Netlist simulation | [Icarus replay](results/netlist.log) |
 
-As a negative control, [three deliberately faulty variants](results/faults.txt) each compiled and then triggered a testbench failure. Run `python3 scripts/faults.py` to repeat this check in temporary directories. The failures in that log are expected.
+**Fault injection** · The bench detected an inverted parity bit, a swapped selector bit and the wrong index for request 3. The [fault log](results/faults.txt) shows the expected failures from these temporary copies. The unmodified design passed all three simulation runs.
 
-Each clean execution runs the same assertions and must produce the same summary. The [versioned summary](results/summary.txt) records all three runs. Generic cell statistics can include scope metadata. They do not measure device utilization, area, power or timing.
+## Run the tests
 
-## Reproduce on Linux
+From the repository root on Linux, use `make sim` for an Icarus trace or `make verify` for the full regression, including fault injection. Open `build/trace.vcd` or `build/netlist.vcd` in GTKWave.
+
+<details>
+<summary><strong>Install dependencies and reproduce the screenshot</strong></summary>
 
 Use Python 3.10+, GNU Make, a C++ compiler and Verilator 5 with timing support. On Ubuntu 24.04 or Debian 13, from the repository root, run
 
@@ -62,7 +70,7 @@ Use Python 3.10+, GNU Make, a C++ compiler and Verilator 5 with timing support. 
 sudo apt-get update
 sudo apt-get install -y make g++ python3 iverilog verilator yosys gtkwave
 make sim                  # Icarus and VCD
-make verify               # both simulators, synthesis, gate replay and docs
+make verify               # both simulators, synthesis, netlist, faults and docs
 gtkwave build/trace.vcd   # optional graphical inspection
 ```
 
@@ -70,11 +78,15 @@ For a fresh screenshot, install Playwright in a Python virtual environment, run 
 
 [RTL](rtl/design.v) contains the hardware. [Testbench](tb/bench.sv) holds the reference checks. [Scripts](scripts/) automate builds, documentation checks and trace rendering. Local outputs including `netlist.vcd` stay under ignored `build/`.
 
+GitHub language statistics cover the Verilog implementation. The SystemVerilog testbench and Python automation are included in the repository and excluded from the language breakdown.
+
+</details>
+
 ## Limits and next experiment
 
-Fixed four-bit unsigned operands. Exhaustive coverage applies to binary inputs only. No board test was performed.
+Fixed four-bit unsigned operands. Exhaustive coverage applies to binary inputs only. The tests use simulation only.
 
-Parameterize the router and add explicit unknown-input checks.
+Parameterize the router and add explicit unknown-input checks. Generic cell counts can include scope metadata and do not establish physical area, power or timing.
 
 ## Interview questions
 
@@ -84,4 +96,4 @@ Why does request 0001 need a valid bit? How would you reduce the depth of a 64-w
 
 [Icarus documentation](https://steveicarus.github.io/iverilog/) · [Verilator guide](https://verilator.org/guide/latest/) · [Yosys documentation](https://yosyshq.readthedocs.io/projects/yosys/en/latest/) · [MIT](LICENSE)
 
-Related project · [Verilog-Arithmetic-Circuits](https://github.com/CircuitSage25/Verilog-Arithmetic-Circuits)
+[Portfolio](https://github.com/CircuitSage25/ECE-Engineering-Portfolio) · [All five simulations](https://github.com/CircuitSage25/ECE-Engineering-Portfolio/blob/main/DAY_1_RESULTS.md) · [Verilog-Arithmetic-Circuits](https://github.com/CircuitSage25/Verilog-Arithmetic-Circuits)
