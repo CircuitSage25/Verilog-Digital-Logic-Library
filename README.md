@@ -1,6 +1,6 @@
 # Verilog digital logic library
 
-[![RTL and gate-level regression](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library/actions/workflows/verify.yml)
+[![Verilog RTL](assets/verilog.svg)](rtl/design.v) [![RTL and gate-level regression](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library/actions/workflows/verify.yml)
 
 A four-bit router, priority encoder, decoder and comparator share one combinational interface.
 
