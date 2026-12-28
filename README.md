@@ -88,6 +88,10 @@ Fixed four-bit unsigned operands. Exhaustive coverage applies to binary inputs o
 
 Parameterize the router and add explicit unknown-input checks. Generic cell counts can include scope metadata and do not establish physical area, power or timing.
 
+## RTL and netlist comparison
+
+`make verify` [compares the traces](scripts/compare.py) of all 10 monitored outputs from time zero. It checks settled values and transition times, including X and Z bits, and reports the first difference. See `build/comparison.txt` for the interval checked. This covers the simulated inputs with zero gate delays.
+
 ## Interview questions
 
 Why does request 0001 need a valid bit? How would you reduce the depth of a 64-way priority encoder?
