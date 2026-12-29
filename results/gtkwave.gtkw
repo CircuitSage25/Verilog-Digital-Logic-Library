@@ -1,0 +1,37 @@
+[size] 1490 535
+[pos] 20 20
+*-11.13338423 512500 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[timestart] 504000
+[sst_width] 1
+[signals_width] 316
+[sst_expanded] 0
+@200
+-Stimulus
+@22
+bench.a[3:0]
+@22
+bench.b[3:0]
+@22
+bench.sel[1:0]
+@28
+bench.bit_in
+@200
+-Routing and priority
+@28
+bench.selected
+@22
+bench.one_hot[3:0]
+@22
+bench.routed[3:0]
+@28
+bench.valid
+@22
+bench.index[1:0]
+@28
+bench.parity
+@28
+bench.lt
+@28
+bench.eq
+@28
+bench.gt

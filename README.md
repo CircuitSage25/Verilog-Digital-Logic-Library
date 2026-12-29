@@ -4,17 +4,38 @@
 
 A four-bit router, priority encoder, decoder and comparator share one combinational interface.
 
-[**Verilog RTL**](rtl/design.v) · [SystemVerilog testbench](tb/bench.sv) · [Waveform](results/simulation.png) · [Run logs](results/summary.txt)
+[**Verilog RTL**](rtl/design.v) · [SystemVerilog testbench](tb/bench.sv) · [Required](#simulation-results-required) · [Observed](#simulation-results-observed) · [Run logs](results/summary.txt)
 
 ## 2,048 input vectors checked
 
 A valid bit distinguishes a request on line 0 from an empty mask. Both return index 0.
 
-At 512 ns the request mask changes from 0011 to 0100. The priority index advances from 1 to 2 and the unsigned comparison reverses.
+## Simulation Results (Required)
 
-![Verilog digital logic library with the simulated signals and full run summary](results/simulation.png)
+The annotated reference below pairs the test requirements with the original simulation output.
 
-The screenshot shows a selected interval of the Icarus VCD. Times are in nanoseconds, buses use hexadecimal and X marks an unknown value.
+For request mask `0100`, the priority encoder must select bit 2 and assert `valid`.
+
+![Annotated reference for Routing and priority encoding](results/simulation.png)
+
+## Simulation Results (Observed)
+
+Native GTKWave 3.3.121 capture from the Icarus Verilog simulation. Marker times are in nanoseconds and bus values are hexadecimal.
+
+**512.5 ns** · `a=4` selects `index=2` with `valid=1`. The comparator also reports `gt=1` for `b=0`.
+
+![GTKWave capture of Routing and priority encoding](results/gtkwave.png)
+
+<details>
+<summary>Reopen this waveform in GTKWave</summary>
+
+After installing the project dependencies and GTKWave, run `make verify` from the repository root. Open the generated trace with the saved signal layout and marker.
+
+```sh
+gtkwave -6 -r results/gtkwave.rc build/trace.vcd results/gtkwave.gtkw
+```
+
+</details>
 
 ## Architecture and operating rules
 
@@ -62,7 +83,7 @@ PASS 2048 vectors | all 11 input bits | 4 select codes | 16 request masks
 From the repository root on Linux, use `make sim` for an Icarus trace or `make verify` for the full regression, including fault injection. Open `build/trace.vcd` or `build/netlist.vcd` in GTKWave.
 
 <details>
-<summary><strong>Install dependencies and reproduce the screenshot</strong></summary>
+<summary><strong>Install dependencies and reproduce the annotated reference</strong></summary>
 
 Use Python 3.10+, GNU Make, a C++ compiler and Verilator 5 with timing support. On Ubuntu 24.04 or Debian 13, from the repository root, run
 
@@ -71,10 +92,10 @@ sudo apt-get update
 sudo apt-get install -y make g++ python3 iverilog verilator yosys gtkwave
 make sim                  # Icarus and VCD
 make verify               # both simulators, synthesis, netlist, faults and docs
-gtkwave build/trace.vcd   # optional graphical inspection
+gtkwave -6 -r results/gtkwave.rc build/trace.vcd results/gtkwave.gtkw
 ```
 
-For a fresh screenshot, install Playwright in a Python virtual environment, run `python -m playwright install chromium` and use `make capture`. The script uses system Chromium if available. It refreshes the files under `results/`.
+For a fresh annotated reference, install Playwright in a Python virtual environment, run `python -m playwright install chromium` and use `make capture`. The script uses system Chromium if available. It leaves the GTKWave capture unchanged.
 
 [RTL](rtl/design.v) contains the hardware. [Testbench](tb/bench.sv) holds the reference checks. [Scripts](scripts/) automate builds, documentation checks and trace rendering. Local outputs including `netlist.vcd` stay under ignored `build/`.
 
